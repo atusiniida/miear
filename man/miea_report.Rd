@@ -42,7 +42,8 @@ Writes a folder of HTML pages summarizing a \code{\link{miea}} result,
 similar in spirit to a GSEA report: an \code{index.html} with an activity
 profile heatmap and a sortable/searchable summary table of all gene sets,
 and one page per gene set (linked from its id) with a gene x sample
-expression heatmap, its genes' loadings shown as a row-side color bar.
+expression heatmap (its genes' loadings shown as a row-side color bar),
+followed by a table of the loading values themselves.
 }
 \examples{
 expr_file <- system.file("extdata", "test.tab", package = "miear")

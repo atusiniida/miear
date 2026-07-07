@@ -47,7 +47,26 @@ plot_geneset_heatmap_png <- function(file, id, X, loading) {
 	                main = id)
 }
 
-gene_set_page_html <- function(id, row, heatmap_img) {
+# A plain (non-DT) table of gene -> loading, sorted by decreasing |loading|,
+# for the bottom of each gene set page.
+loading_table_html <- function(loading) {
+	ord <- order(abs(loading), decreasing = TRUE)
+	loading <- loading[ord]
+	rows <- lapply(seq_along(loading), function(i) {
+		col <- if (loading[i] >= 0) "#B2182B" else "#2166AC"
+		htmltools::tags$tr(
+			htmltools::tags$td(names(loading)[i]),
+			htmltools::tags$td(style = paste0("color:", col, ";"),
+			                    format(loading[i], digits = 4, nsmall = 4))
+		)
+	})
+	htmltools::tags$table(class = "loading",
+		htmltools::tags$tr(htmltools::tags$th("Gene"), htmltools::tags$th("Loading")),
+		rows
+	)
+}
+
+gene_set_page_html <- function(id, row, heatmap_img, loading) {
 	htmltools::tagList(
 		htmltools::tags$head(
 			htmltools::tags$title(id),
@@ -71,7 +90,9 @@ gene_set_page_html <- function(id, row, heatmap_img) {
 			                  htmltools::tags$span(style = "color:#B2182B;", "red"), " = positive, ",
 			                  htmltools::tags$span(style = "color:#2166AC;", "blue"), " = negative contribution ",
 			                  "to the gene set's activity profile (", htmltools::tags$code("A = sigma1 * v1"), ")."),
-			htmltools::tags$img(src = heatmap_img, class = "plot")
+			htmltools::tags$img(src = heatmap_img, class = "plot"),
+			htmltools::tags$h2("Gene loadings"),
+			loading_table_html(loading)
 		)
 	)
 }
@@ -84,6 +105,10 @@ h2 { font-size: 1.1em; margin-top: 28px; }
 table.details { border-collapse: collapse; margin: 12px 0; }
 table.details th { text-align: left; padding: 4px 12px 4px 0; color: #555; font-weight: 600; }
 table.details td { padding: 4px 0; }
+table.loading { border-collapse: collapse; margin: 12px 0; max-width: 400px; }
+table.loading th, table.loading td { text-align: left; padding: 3px 16px 3px 0; }
+table.loading th { color: #555; font-weight: 600; border-bottom: 1px solid #ddd; }
+table.loading tr:nth-child(even) { background: #f0f0f0; }
 img.plot { max-width: 100%; border: 1px solid #ddd; border-radius: 4px; background: white; }
 a { color: #2166AC; text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -95,7 +120,8 @@ a:hover { text-decoration: underline; }
 #' similar in spirit to a GSEA report: an \code{index.html} with an activity
 #' profile heatmap and a sortable/searchable summary table of all gene sets,
 #' and one page per gene set (linked from its id) with a gene x sample
-#' expression heatmap, its genes' loadings shown as a row-side color bar.
+#' expression heatmap (its genes' loadings shown as a row-side color bar),
+#' followed by a table of the loading values themselves.
 #'
 #' @param result the list returned by \code{\link{miea}} (must have
 #'   \code{$result}, \code{$activity} and \code{$loading}).
@@ -173,7 +199,7 @@ miea_report <- function(result, expr, outdir, title = "MIEA Report",
 
 		heatmap_file <- paste0(safeId, "_heatmap.png")
 		plot_geneset_heatmap_png(file.path(setsdir, heatmap_file), id, X, loadingOrdered)
-		page <- gene_set_page_html(id, res[i, ], heatmap_file)
+		page <- gene_set_page_html(id, res[i, ], heatmap_file, loadingOrdered)
 		htmltools::save_html(page, file.path(setsdir, paste0(safeId, ".html")))
 	}
 
