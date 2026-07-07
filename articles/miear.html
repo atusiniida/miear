@@ -124,27 +124,27 @@ information-rich first):</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">result</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"score"</span>, <span class="st">"zscore"</span>, <span class="st">"pvalue"</span>, <span class="st">"method"</span>, <span class="st">"nGenes"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                                    id    score     zscore       pvalue</span></span>
-<span><span class="co">#&gt; 19                            SPINDLE 1.979794 -14.183925 0.0000099999</span></span>
-<span><span class="co">#&gt; 6            MICROTUBULE_CYTOSKELETON 2.629040  -8.316743 0.0000099999</span></span>
-<span><span class="co">#&gt; 17                  CYTOSKELETAL_PART 3.018378  -6.635351 0.0000099999</span></span>
-<span><span class="co">#&gt; 16       NON_MEMBRANE_BOUND_ORGANELLE 3.443596  -5.714468 0.0000599994</span></span>
-<span><span class="co">#&gt; 23                       CYTOSKELETON 3.296205  -5.192841 0.0000899991</span></span>
-<span><span class="co">#&gt; 4           EXTRACELLULAR_MATRIX_PART 2.379597  -5.617687 0.0001799982</span></span>
-<span><span class="co">#&gt; 2  PROTEINACEOUS_EXTRACELLULAR_MATRIX 3.198203  -4.303020 0.0007599924</span></span>
-<span><span class="co">#&gt; 1                      ORGANELLE_PART 3.775373  -3.540180 0.0008099919</span></span>
-<span><span class="co">#&gt; 5                        CELL_SURFACE 2.287176  -2.379376 0.0086709853</span></span>
-<span><span class="co">#&gt; 11                           MEMBRANE 4.418518  -2.647433 0.0111988801</span></span>
+<span><span class="co">#&gt; 19                            SPINDLE 1.979794 -14.378166 3.547505e-47</span></span>
+<span><span class="co">#&gt; 6            MICROTUBULE_CYTOSKELETON 2.629040  -8.928528 2.158581e-19</span></span>
+<span><span class="co">#&gt; 4           EXTRACELLULAR_MATRIX_PART 2.379597  -6.368134 9.567080e-11</span></span>
+<span><span class="co">#&gt; 17                  CYTOSKELETAL_PART 3.018378  -6.206768 2.704272e-10</span></span>
+<span><span class="co">#&gt; 23                       CYTOSKELETON 3.296205  -5.557173 1.370894e-08</span></span>
+<span><span class="co">#&gt; 16       NON_MEMBRANE_BOUND_ORGANELLE 3.443596  -5.081048 1.876793e-07</span></span>
+<span><span class="co">#&gt; 2  PROTEINACEOUS_EXTRACELLULAR_MATRIX 3.198203  -3.637220 1.377984e-04</span></span>
+<span><span class="co">#&gt; 1                      ORGANELLE_PART 3.775373  -3.540180 1.999273e-04</span></span>
+<span><span class="co">#&gt; 14                    ORGANELLE_LUMEN 2.202594  -2.473012 6.698977e-03</span></span>
+<span><span class="co">#&gt; 11                           MEMBRANE 4.418518  -2.472205 6.714131e-03</span></span>
 <span><span class="co">#&gt;           method nGenes</span></span>
-<span><span class="co">#&gt; 19   permutation     10</span></span>
-<span><span class="co">#&gt; 6    permutation     18</span></span>
-<span><span class="co">#&gt; 17   permutation     26</span></span>
-<span><span class="co">#&gt; 16   permutation     40</span></span>
-<span><span class="co">#&gt; 23   permutation     34</span></span>
-<span><span class="co">#&gt; 4    permutation     13</span></span>
-<span><span class="co">#&gt; 2    permutation     30</span></span>
-<span><span class="co">#&gt; 1    permutation     57</span></span>
-<span><span class="co">#&gt; 5  normal_approx     11</span></span>
-<span><span class="co">#&gt; 11   permutation    149</span></span></code></pre></div>
+<span><span class="co">#&gt; 19 normal_approx     10</span></span>
+<span><span class="co">#&gt; 6  normal_approx     18</span></span>
+<span><span class="co">#&gt; 4  normal_approx     13</span></span>
+<span><span class="co">#&gt; 17 normal_approx     26</span></span>
+<span><span class="co">#&gt; 23 normal_approx     34</span></span>
+<span><span class="co">#&gt; 16 normal_approx     40</span></span>
+<span><span class="co">#&gt; 2  normal_approx     30</span></span>
+<span><span class="co">#&gt; 1  normal_approx     57</span></span>
+<span><span class="co">#&gt; 14 normal_approx     10</span></span>
+<span><span class="co">#&gt; 11 normal_approx    149</span></span></code></pre></div>
 <ul>
 <li>
 <code>score</code> is the entropy of the gene set’s singular value
@@ -152,17 +152,14 @@ spectrum – lower means more information-rich (more of the submatrix’s
 structure is captured by a couple of singular vectors).</li>
 <li>
 <code>zscore</code> compares <code>score</code> to the mean/sd of
-scores from random gene sets of the same size.</li>
+scores from <code>screeningB</code> (default 100) random gene sets of
+the same size.</li>
 <li>
-<code>method</code> is <code>"permutation"</code> for gene sets
-whose <code>zscore</code> passed the fast screening cutoff (an
-empirical, permutation-based p-value was computed), or
-<code>"normal_approx"</code> otherwise (a fast p-value from the normal
-approximation to the same null; see <code><a href="../reference/miea.html">?miea</a></code> for the full
-adaptive permutation procedure).</li>
+<code>pvalue</code> and <code>method</code> depend on the
+<code>adaptive</code> argument (see below).</li>
 <li>
-<code>nPerm</code> is how many permutations were actually used (0
-for <code>normal_approx</code> rows).</li>
+<code>nPerm</code> is how many permutations were actually used
+(<code>0</code> for <code>normal_approx</code> rows).</li>
 </ul>
 <p>Notably, on this dataset the top gene sets (<code>SPINDLE</code>,
 <code>MICROTUBULE_CYTOSKELETON</code>, <code>CYTOSKELETAL_PART</code>,
@@ -170,6 +167,41 @@ for <code>normal_approx</code> rows).</li>
 – reassuring, since both methods should detect a strongly coherent
 expression module, even though MIEA doesn’t assume coherence as its
 model.</p>
+<div class="section level3">
+<h3 id="fast-vs--precise-p-values-adaptive">Fast vs. precise p-values: <code>adaptive</code><a class="anchor" aria-label="anchor" href="#fast-vs--precise-p-values-adaptive"></a>
+</h3>
+<p>By default (<code>adaptive = FALSE</code>), every gene set gets a
+fast p-value from the normal distribution fit to its
+<code>screeningB</code>-sample null
+(<code>method = "normal_approx"</code>); this is what was just run
+above, and finishes in a couple of seconds even for thousands of gene
+sets. Its p-values are a good way to rank and screen gene sets, but are
+a poor approximation once the true p-value is much smaller than about
+<code>1 / screeningB</code> (i.e. below ~0.01 with the default
+<code>screeningB = 100</code>) – the normal-tail extrapolation isn’t
+reliable that far out.</p>
+<p>For a precise, empirical p-value, set <code>adaptive = TRUE</code>.
+This adds Step 3 of the algorithm: candidate gene sets (those whose
+<code>zscore</code> passes <code>screeningZ</code>) are tested against
+an actual permutation null, grown adaptively from <code>permB0</code> up
+to <code>permB2</code> (1000 to 100000 by default) until the p-value
+estimate stabilizes. This is the slow part of MIEA – it’s why
+<code>adaptive = FALSE</code> is the default – so it’s usually best to
+first screen with the fast default, then re-run just the top hits with
+<code>adaptive = TRUE</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">top_id</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">$</span><span class="va">result</span><span class="op">$</span><span class="va">id</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span><span class="va">res_precise</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/miea.html">miea</a></span><span class="op">(</span><span class="va">expr</span>, <span class="va">geneSets</span><span class="op">[</span><span class="va">top_id</span><span class="op">]</span>, adaptive <span class="op">=</span> <span class="cn">TRUE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">res_precise</span><span class="op">$</span><span class="va">result</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"score"</span>, <span class="st">"zscore"</span>, <span class="st">"pvalue"</span>, <span class="st">"method"</span>, <span class="st">"nPerm"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;        id    score    zscore     pvalue      method  nPerm</span></span>
+<span><span class="co">#&gt; 1 SPINDLE 1.979794 -14.31905 9.9999e-06 permutation 100000</span></span></code></pre></div>
+<p>Set <code>verbose = TRUE</code> (the default) to print progress –
+which gene set is being processed, and progress within a large
+permutation null (normally where most of the runtime goes) – with
+elapsed time, useful for tracking a long <code>adaptive = TRUE</code>
+run.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="activity-profile-and-gene-loading">Activity profile and gene loading<a class="anchor" aria-label="anchor" href="#activity-profile-and-gene-loading"></a>
@@ -183,20 +215,20 @@ Activity Profile</em>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msub><mi>σ</mi><mn>1</mn></msub><msub><mi>v</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">A = \sigma_1 v_1</annotation></semantics></math>)
 for every gene set in <code>result</code> (row order matches
 <code>result$id</code>):</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">activity</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1]  23 118</span></span>
 <span><span class="va">res</span><span class="op">$</span><span class="va">activity</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span>
-<span><span class="co">#&gt;                             b0359    s0018     s0107    s0183     b0318</span></span>
-<span><span class="co">#&gt; SPINDLE                  4.599389 1.607083 -1.500074 5.772255 1.2605212</span></span>
-<span><span class="co">#&gt; MICROTUBULE_CYTOSKELETON 5.151288 1.779970 -1.937972 6.716125 1.1432915</span></span>
-<span><span class="co">#&gt; CYTOSKELETAL_PART        5.818642 1.517366 -1.967881 6.418680 0.8246952</span></span></code></pre></div>
+<span><span class="co">#&gt;                              b0359     s0018     s0107     s0183    b0318</span></span>
+<span><span class="co">#&gt; SPINDLE                   4.599389 1.6070825 -1.500074  5.772255 1.260521</span></span>
+<span><span class="co">#&gt; MICROTUBULE_CYTOSKELETON  5.151288 1.7799704 -1.937972  6.716125 1.143292</span></span>
+<span><span class="co">#&gt; EXTRACELLULAR_MATRIX_PART 1.908415 0.1849135  2.039602 -1.299278 3.298961</span></span></code></pre></div>
 <p><code>loading</code> is a named list (by gene set id) of named
 numeric vectors (by gene id), the <em>MIEA Gene Loading</em>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><msub><mi>u</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">L = u_1</annotation></semantics></math>):
 how much each gene contributes to the gene set’s activity profile. Genes
 with a larger absolute loading contribute more:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">top_id</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">$</span><span class="va">result</span><span class="op">$</span><span class="va">id</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">loading</span><span class="op">[[</span><span class="va">top_id</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      TPX2      DLG7     CENPF      BUB1     CDC20     BIRC5 </span></span>

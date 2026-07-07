@@ -75,41 +75,36 @@ gene set that passed the size filter, sorted by increasing `pvalue`
 
 head(res$result[, c("id", "score", "zscore", "pvalue", "method", "nGenes")], 10)
 #>                                    id    score     zscore       pvalue
-#> 19                            SPINDLE 1.979794 -14.183925 0.0000099999
-#> 6            MICROTUBULE_CYTOSKELETON 2.629040  -8.316743 0.0000099999
-#> 17                  CYTOSKELETAL_PART 3.018378  -6.635351 0.0000099999
-#> 16       NON_MEMBRANE_BOUND_ORGANELLE 3.443596  -5.714468 0.0000599994
-#> 23                       CYTOSKELETON 3.296205  -5.192841 0.0000899991
-#> 4           EXTRACELLULAR_MATRIX_PART 2.379597  -5.617687 0.0001799982
-#> 2  PROTEINACEOUS_EXTRACELLULAR_MATRIX 3.198203  -4.303020 0.0007599924
-#> 1                      ORGANELLE_PART 3.775373  -3.540180 0.0008099919
-#> 5                        CELL_SURFACE 2.287176  -2.379376 0.0086709853
-#> 11                           MEMBRANE 4.418518  -2.647433 0.0111988801
+#> 19                            SPINDLE 1.979794 -14.378166 3.547505e-47
+#> 6            MICROTUBULE_CYTOSKELETON 2.629040  -8.928528 2.158581e-19
+#> 4           EXTRACELLULAR_MATRIX_PART 2.379597  -6.368134 9.567080e-11
+#> 17                  CYTOSKELETAL_PART 3.018378  -6.206768 2.704272e-10
+#> 23                       CYTOSKELETON 3.296205  -5.557173 1.370894e-08
+#> 16       NON_MEMBRANE_BOUND_ORGANELLE 3.443596  -5.081048 1.876793e-07
+#> 2  PROTEINACEOUS_EXTRACELLULAR_MATRIX 3.198203  -3.637220 1.377984e-04
+#> 1                      ORGANELLE_PART 3.775373  -3.540180 1.999273e-04
+#> 14                    ORGANELLE_LUMEN 2.202594  -2.473012 6.698977e-03
+#> 11                           MEMBRANE 4.418518  -2.472205 6.714131e-03
 #>           method nGenes
-#> 19   permutation     10
-#> 6    permutation     18
-#> 17   permutation     26
-#> 16   permutation     40
-#> 23   permutation     34
-#> 4    permutation     13
-#> 2    permutation     30
-#> 1    permutation     57
-#> 5  normal_approx     11
-#> 11   permutation    149
+#> 19 normal_approx     10
+#> 6  normal_approx     18
+#> 4  normal_approx     13
+#> 17 normal_approx     26
+#> 23 normal_approx     34
+#> 16 normal_approx     40
+#> 2  normal_approx     30
+#> 1  normal_approx     57
+#> 14 normal_approx     10
+#> 11 normal_approx    149
 ```
 
 - `score` is the entropy of the gene set’s singular value spectrum –
   lower means more information-rich (more of the submatrix’s structure
   is captured by a couple of singular vectors).
-- `zscore` compares `score` to the mean/sd of scores from random gene
-  sets of the same size.
-- `method` is `"permutation"` for gene sets whose `zscore` passed the
-  fast screening cutoff (an empirical, permutation-based p-value was
-  computed), or `"normal_approx"` otherwise (a fast p-value from the
-  normal approximation to the same null; see
-  [`?miea`](https://atusiniida.github.io/miear/reference/miea.md) for
-  the full adaptive permutation procedure).
-- `nPerm` is how many permutations were actually used (0 for
+- `zscore` compares `score` to the mean/sd of scores from `screeningB`
+  (default 100) random gene sets of the same size.
+- `pvalue` and `method` depend on the `adaptive` argument (see below).
+- `nPerm` is how many permutations were actually used (`0` for
   `normal_approx` rows).
 
 Notably, on this dataset the top gene sets (`SPINDLE`,
@@ -117,6 +112,44 @@ Notably, on this dataset the top gene sets (`SPINDLE`,
 cell-cycle/mitotic gene sets found by eemr’s EEM search – reassuring,
 since both methods should detect a strongly coherent expression module,
 even though MIEA doesn’t assume coherence as its model.
+
+### Fast vs. precise p-values: `adaptive`
+
+By default (`adaptive = FALSE`), every gene set gets a fast p-value from
+the normal distribution fit to its `screeningB`-sample null
+(`method = "normal_approx"`); this is what was just run above, and
+finishes in a couple of seconds even for thousands of gene sets. Its
+p-values are a good way to rank and screen gene sets, but are a poor
+approximation once the true p-value is much smaller than about
+`1 / screeningB` (i.e. below ~0.01 with the default `screeningB = 100`)
+– the normal-tail extrapolation isn’t reliable that far out.
+
+For a precise, empirical p-value, set `adaptive = TRUE`. This adds Step
+3 of the algorithm: candidate gene sets (those whose `zscore` passes
+`screeningZ`) are tested against an actual permutation null, grown
+adaptively from `permB0` up to `permB2` (1000 to 100000 by default)
+until the p-value estimate stabilizes. This is the slow part of MIEA –
+it’s why `adaptive = FALSE` is the default – so it’s usually best to
+first screen with the fast default, then re-run just the top hits with
+`adaptive = TRUE`:
+
+``` r
+
+top_id <- res$result$id[1]
+res_precise <- miea(expr, geneSets[top_id], adaptive = TRUE, verbose = FALSE)
+```
+
+``` r
+
+res_precise$result[, c("id", "score", "zscore", "pvalue", "method", "nPerm")]
+#>        id    score    zscore     pvalue      method  nPerm
+#> 1 SPINDLE 1.979794 -14.31905 9.9999e-06 permutation 100000
+```
+
+Set `verbose = TRUE` (the default) to print progress – which gene set is
+being processed, and progress within a large permutation null (normally
+where most of the runtime goes) – with elapsed time, useful for tracking
+a long `adaptive = TRUE` run.
 
 ## Activity profile and gene loading
 
@@ -134,10 +167,10 @@ expression after the fact.
 dim(res$activity)
 #> [1]  23 118
 res$activity[1:3, 1:5]
-#>                             b0359    s0018     s0107    s0183     b0318
-#> SPINDLE                  4.599389 1.607083 -1.500074 5.772255 1.2605212
-#> MICROTUBULE_CYTOSKELETON 5.151288 1.779970 -1.937972 6.716125 1.1432915
-#> CYTOSKELETAL_PART        5.818642 1.517366 -1.967881 6.418680 0.8246952
+#>                              b0359     s0018     s0107     s0183    b0318
+#> SPINDLE                   4.599389 1.6070825 -1.500074  5.772255 1.260521
+#> MICROTUBULE_CYTOSKELETON  5.151288 1.7799704 -1.937972  6.716125 1.143292
+#> EXTRACELLULAR_MATRIX_PART 1.908415 0.1849135  2.039602 -1.299278 3.298961
 ```
 
 `loading` is a named list (by gene set id) of named numeric vectors (by

@@ -10,7 +10,8 @@ Given an expression matrix and a collection of candidate gene sets,
 each gene set’s information richness via the entropy of the singular
 value spectrum of its expression submatrix – without assuming any
 specific pattern (coherent expression, a subgroup bicluster, a periodic
-pattern, …). It assigns a p-value using adaptive permutation testing,
+pattern, …). It assigns a p-value (fast, normal-approximation by
+default; precise, permutation-based on request – see `adaptive` below),
 and returns, for free, a per-sample activity profile and per-gene
 loading derived from the leading singular vectors. Everything runs in
 memory from R – no intermediate files, no external CLI binary.
@@ -74,13 +75,23 @@ For each gene set,
 1.  Takes the SVD of the (row-standardized) expression submatrix and
     scores it by the entropy of its normalized singular values (`score`,
     lower is more information-rich).
-2.  Screens `score` against the mean/sd of `screeningB` null scores from
-    random gene sets of the same size, giving a `zscore`.
-3.  For gene sets whose `zscore` passes a cutoff, runs adaptive
-    permutation testing (starting at 1000 permutations, growing up to
-    100000 for very significant hits) to get a precise empirical
-    p-value; otherwise falls back to a fast p-value from the normal
-    approximation to the same null.
+2.  Screens `score` against the mean/sd of `screeningB` (default 100)
+    null scores from random gene sets of the same size, giving a
+    `zscore`, and a fast p-value from the normal approximation to that
+    null (`method = "normal_approx"`). This is all that runs by default
+    (`adaptive = FALSE`) – fast enough for thousands of gene sets, but a
+    poor approximation once the true p-value is much smaller than
+    roughly `1 / screeningB`.
+3.  With `adaptive = TRUE`, gene sets whose `zscore` passes a cutoff
+    additionally get adaptive permutation testing (starting at 1000
+    permutations, growing up to 100000 for very significant hits) for a
+    precise empirical p-value (`method = "permutation"`). This is the
+    slow part of MIEA – a common workflow is to screen with the default
+    fast mode first, then re-run just the top hits with
+    `adaptive = TRUE`.
+
+Set `verbose = TRUE` (the default) to print progress with elapsed time,
+useful for tracking a long `adaptive = TRUE` run.
 
 See [`?miea`](https://atusiniida.github.io/miear/reference/miea.md) for
 the full parameter list, and the vignette for details.
