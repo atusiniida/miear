@@ -238,6 +238,21 @@ fixed so that the activity profile is positively correlated with the
 module’s raw mean expression profile (see <code><a href="../reference/miea.html">?miea</a></code>), so the
 sign is comparable across gene sets.</p>
 </div>
+<div class="section level2">
+<h2 id="html-report">HTML report<a class="anchor" aria-label="anchor" href="#html-report"></a>
+</h2>
+<p><code><a href="../reference/miea_report.html">miea_report()</a></code> writes a GSEA-style HTML report: a
+sortable/searchable summary table (<code>index.html</code>), with each
+gene set id linking to its own page showing its activity profile and top
+gene loadings as plots. It requires the <code>DT</code>,
+<code>htmltools</code> and <code>htmlwidgets</code> packages.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/miea_report.html">miea_report</a></span><span class="op">(</span><span class="va">res</span>, <span class="st">"miear_report"</span>, pvalueCutoff <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span>            title <span class="op">=</span> <span class="st">"MIEA report"</span><span class="op">)</span></span>
+<span><span class="co"># open miear_report/index.html in a browser</span></span></code></pre></div>
+<p>Use <code>pvalueCutoff</code> and/or <code>top</code> to keep the
+report to a manageable number of gene sets.</p>
+</div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
 </div>

@@ -191,3 +191,21 @@ profile is positively correlated with the module’s raw mean expression
 profile (see
 [`?miea`](https://atusiniida.github.io/miear/reference/miea.md)), so the
 sign is comparable across gene sets.
+
+## HTML report
+
+[`miea_report()`](https://atusiniida.github.io/miear/reference/miea_report.md)
+writes a GSEA-style HTML report: a sortable/searchable summary table
+(`index.html`), with each gene set id linking to its own page showing
+its activity profile and top gene loadings as plots. It requires the
+`DT`, `htmltools` and `htmlwidgets` packages.
+
+``` r
+
+miea_report(res, "miear_report", pvalueCutoff = 0.05,
+            title = "MIEA report")
+# open miear_report/index.html in a browser
+```
+
+Use `pvalueCutoff` and/or `top` to keep the report to a manageable
+number of gene sets.

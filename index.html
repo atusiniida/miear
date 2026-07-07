@@ -79,7 +79,12 @@
 <span><span class="co"># gene set x sample activity profile (sigma_1 * v_1), and per-gene loading</span></span>
 <span><span class="co"># (u_1) for each gene set, both already computed as part of miea()</span></span>
 <span><span class="va">res</span><span class="op">$</span><span class="va">activity</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span>
-<span><span class="va">res</span><span class="op">$</span><span class="va">loading</span><span class="op">[[</span><span class="va">res</span><span class="op">$</span><span class="va">result</span><span class="op">$</span><span class="va">id</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+<span><span class="va">res</span><span class="op">$</span><span class="va">loading</span><span class="op">[[</span><span class="va">res</span><span class="op">$</span><span class="va">result</span><span class="op">$</span><span class="va">id</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">]</span></span>
+<span></span>
+<span><span class="co"># GSEA-style HTML report: sortable summary table + one page per gene set</span></span>
+<span><span class="co"># with its activity profile and top gene loadings plotted (needs DT,</span></span>
+<span><span class="co"># htmltools, htmlwidgets)</span></span>
+<span><span class="fu"><a href="reference/miea_report.html">miea_report</a></span><span class="op">(</span><span class="va">res</span>, <span class="st">"miear_report"</span>, pvalueCutoff <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></code></pre></div>
 <p>See <a href="https://github.com/atusiniida/miear/blob/main/inst/examples/run_test.R" class="external-link"><code>inst/examples/run_test.R</code></a> for a full example using the bundled sample dataset (<code>inst/extdata/test.tab</code>, <code>test.gmt</code>), or the <a href="https://atusiniida.github.io/miear/articles/miear.html">“Getting started”</a> vignette for a walkthrough of the algorithm and output.</p>
 <p>Full documentation site: <a href="https://atusiniida.github.io/miear/" class="uri">https://atusiniida.github.io/miear/</a></p>
 </div>
@@ -103,6 +108,8 @@
 <code>miea(expr, geneSets, ...)</code> – run the MIEA analysis</li>
 <li>
 <code>read_gmt(file)</code> – read a GMT gene set file into a named list</li>
+<li>
+<code>miea_report(result, outdir, ...)</code> – write a GSEA-style HTML report of a <code><a href="reference/miea.html">miea()</a></code> result</li>
 </ul>
 </div>
 </div>
