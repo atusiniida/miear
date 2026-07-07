@@ -195,14 +195,19 @@ sign is comparable across gene sets.
 ## HTML report
 
 [`miea_report()`](https://atusiniida.github.io/miear/reference/miea_report.md)
-writes a GSEA-style HTML report: a sortable/searchable summary table
-(`index.html`), with each gene set id linking to its own page showing
-its activity profile and top gene loadings as plots. It requires the
-`DT`, `htmltools` and `htmlwidgets` packages.
+writes a GSEA-style HTML report. `index.html` has a sortable/searchable
+summary table plus a heatmap of the activity profile across all included
+gene sets (rows and columns clustered). Each gene set id links to its
+own page with a gene x sample expression heatmap for that gene set (rows
+and columns clustered), with a row-side color bar showing each gene’s
+loading (red = positive, blue = negative contribution to the activity
+profile). It requires the original `expr` matrix (to draw the
+per-gene-set heatmaps) plus the `DT`, `htmltools` and `htmlwidgets`
+packages.
 
 ``` r
 
-miea_report(res, "miear_report", pvalueCutoff = 0.05,
+miea_report(res, expr, "miear_report", pvalueCutoff = 0.05,
             title = "MIEA report")
 # open miear_report/index.html in a browser
 ```

@@ -1,17 +1,19 @@
 # GSEA-style HTML report of MIEA results
 
-Writes a self-contained folder of HTML pages summarizing a
+Writes a folder of HTML pages summarizing a
 [`miea`](https://atusiniida.github.io/miear/reference/miea.md) result,
-similar in spirit to a GSEA report: an `index.html` with a
-sortable/searchable summary table of all gene sets, and one page per
-gene set (linked from its id) showing its activity profile and top gene
-loadings as plots.
+similar in spirit to a GSEA report: an `index.html` with an activity
+profile heatmap and a sortable/searchable summary table of all gene
+sets, and one page per gene set (linked from its id) with a gene x
+sample expression heatmap, its genes' loadings shown as a row-side color
+bar.
 
 ## Usage
 
 ``` r
 miea_report(
   result,
+  expr,
   outdir,
   title = "MIEA Report",
   pvalueCutoff = NULL,
@@ -26,6 +28,13 @@ miea_report(
   the list returned by
   [`miea`](https://atusiniida.github.io/miear/reference/miea.md) (must
   have `$result`, `$activity` and `$loading`).
+
+- expr:
+
+  the same numeric matrix (genes x samples, with gene rownames) that was
+  passed to
+  [`miea`](https://atusiniida.github.io/miear/reference/miea.md) to
+  produce `result`; used to draw each gene set's expression heatmap.
 
 - outdir:
 
@@ -61,7 +70,7 @@ expr <- as.matrix(read.table(expr_file, header = TRUE, row.names = 1,
 geneSets <- read_gmt(gmt_file)
 res <- miea(expr, geneSets, verbose = FALSE)
 # \donttest{
-miea_report(res, tempfile("miea_report_"))
-#> Report written to /var/folders/yt/5blglb452r97_bsmkx8v_xbh0000gn/T//RtmpcGCO1j/miea_report_8bd73a6d711e/index.html
+miea_report(res, expr, tempfile("miea_report_"))
+#> Report written to /var/folders/yt/5blglb452r97_bsmkx8v_xbh0000gn/T//RtmpizPKcD/miea_report_939620eb03f2/index.html
 # }
 ```
