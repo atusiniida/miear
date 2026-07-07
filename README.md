@@ -20,6 +20,15 @@ are directly comparable.
 
 ## Install
 
+This repository is public, so no GitHub token is needed:
+
+```r
+# install.packages("remotes")  # if not already installed
+remotes::install_github("atusiniida/miear")
+```
+
+If you have a local clone instead:
+
 ```r
 devtools::install("path/to/miear")
 ```
@@ -42,10 +51,13 @@ res$activity[1:5, 1:5]
 res$loading[[res$result$id[1]]]
 ```
 
-See [`inst/examples/run_test.R`](inst/examples/run_test.R) for a full
-example using the bundled sample dataset (`inst/extdata/test.tab`,
-`test.gmt`), or the vignette (`vignette("miear")`) for a walkthrough of the
-algorithm and output.
+See [`inst/examples/run_test.R`](https://github.com/atusiniida/miear/blob/main/inst/examples/run_test.R)
+for a full example using the bundled sample dataset
+(`inst/extdata/test.tab`, `test.gmt`), or the
+["Getting started"](https://atusiniida.github.io/miear/articles/miear.html)
+vignette for a walkthrough of the algorithm and output.
+
+Full documentation site: <https://atusiniida.github.io/miear/>
 
 ## Algorithm
 
