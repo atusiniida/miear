@@ -81,14 +81,10 @@ head(res$result[, c("id", "score", "zscore", "pvalue", "method", "nGenes")], 10)
 * `score` is the entropy of the gene set's singular value spectrum -- lower
   means more information-rich (more of the submatrix's structure is
   captured by a couple of singular vectors).
-* `zscore` compares `score` to the mean/sd of scores from random gene sets
-  of the same size.
-* `method` is `"permutation"` for gene sets whose `zscore` passed the fast
-  screening cutoff (an empirical, permutation-based p-value was computed),
-  or `"normal_approx"` otherwise (a fast p-value from the normal
-  approximation to the same null; see `?miea` for the full adaptive
-  permutation procedure).
-* `nPerm` is how many permutations were actually used (0 for
+* `zscore` compares `score` to the mean/sd of scores from `screeningB`
+  (default 100) random gene sets of the same size.
+* `pvalue` and `method` depend on the `adaptive` argument (see below).
+* `nPerm` is how many permutations were actually used (`0` for
   `normal_approx` rows).
 
 Notably, on this dataset the top gene sets (`SPINDLE`, `MICROTUBULE_CYTOSKELETON`,
@@ -96,6 +92,39 @@ Notably, on this dataset the top gene sets (`SPINDLE`, `MICROTUBULE_CYTOSKELETON
 eemr's EEM search -- reassuring, since both methods should detect a strongly
 coherent expression module, even though MIEA doesn't assume coherence as its
 model.
+
+### Fast vs. precise p-values: `adaptive`
+
+By default (`adaptive = FALSE`), every gene set gets a fast p-value from the
+normal distribution fit to its `screeningB`-sample null (`method =
+"normal_approx"`); this is what was just run above, and finishes in a couple
+of seconds even for thousands of gene sets. Its p-values are a good way to
+rank and screen gene sets, but are a poor approximation once the true
+p-value is much smaller than about `1 / screeningB` (i.e. below ~0.01 with
+the default `screeningB = 100`) -- the normal-tail extrapolation isn't
+reliable that far out.
+
+For a precise, empirical p-value, set `adaptive = TRUE`. This adds Step 3 of
+the algorithm: candidate gene sets (those whose `zscore` passes
+`screeningZ`) are tested against an actual permutation null, grown
+adaptively from `permB0` up to `permB2` (1000 to 100000 by default) until
+the p-value estimate stabilizes. This is the slow part of MIEA -- it's why
+`adaptive = FALSE` is the default -- so it's usually best to first screen
+with the fast default, then re-run just the top hits with `adaptive = TRUE`:
+
+```{r adaptive, results = "hide"}
+top_id <- res$result$id[1]
+res_precise <- miea(expr, geneSets[top_id], adaptive = TRUE, verbose = FALSE)
+```
+
+```{r adaptive-show}
+res_precise$result[, c("id", "score", "zscore", "pvalue", "method", "nPerm")]
+```
+
+Set `verbose = TRUE` (the default) to print progress -- which gene set is
+being processed, and progress within a large permutation null (normally
+where most of the runtime goes) -- with elapsed time, useful for tracking a
+long `adaptive = TRUE` run.
 
 ## Activity profile and gene loading
 

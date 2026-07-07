@@ -20,11 +20,13 @@
 #'     giving a \code{zscore}. Gene sets with \code{zscore < screeningZ}
 #'     become permutation candidates; the rest get a fast, approximate
 #'     p-value from the normal distribution fit to that null.
-#'   \item \strong{Adaptive permutation}: candidates are tested against
-#'     \code{permB0} random gene sets of the same size; if the resulting
-#'     p-value is below \code{pStop0}, the null is grown to \code{permB1}
-#'     (and, if still below \code{pStop1}, to \code{permB2}) for a more
-#'     precise p-value.
+#'   \item \strong{Adaptive permutation} (skipped if \code{adaptive = FALSE}):
+#'     candidates are tested against \code{permB0} random gene sets of the
+#'     same size; if the resulting p-value is below \code{pStop0}, the null
+#'     is grown to \code{permB1} (and, if still below \code{pStop1}, to
+#'     \code{permB2}) for a more precise p-value. This is the slow part of
+#'     the algorithm -- set \code{adaptive = FALSE} to always use the fast
+#'     \code{screeningB}-based normal-approximation p-value instead.
 #' }
 #' Null gene sets of a given size are cached and reused across all gene
 #' sets of that size within one call, so the (possibly expensive) large
@@ -45,12 +47,28 @@
 #'   fast-screening null distribution for each gene set size (default
 #'   \code{100}).
 #' @param screeningZ z-score cutoff below which a gene set is treated as a
-#'   permutation candidate (default \code{-2.5}).
+#'   permutation candidate (default \code{-2.5}). Ignored if
+#'   \code{adaptive = FALSE}.
+#' @param adaptive if \code{TRUE}, candidates identified by \code{screeningZ}
+#'   get a precise p-value from adaptive permutation (Step 3 below); this is
+#'   the slow part of the algorithm, since significant gene sets can require
+#'   up to \code{permB2} permutations each. Default \code{FALSE} skips
+#'   permutation entirely and reports the fast, normal-approximation p-value
+#'   (from the \code{screeningB} null used for screening) for every gene set
+#'   -- much faster, at the cost of precision for very small p-values (it is
+#'   a poor approximation once the true p-value is much smaller than
+#'   \code{1/screeningB}). Set to \code{TRUE} for precise, empirical p-values.
 #' @param permB0,permB1,permB2 permutation counts for the three adaptive
-#'   stages (defaults \code{1000}, \code{10000}, \code{100000}).
+#'   stages (defaults \code{1000}, \code{10000}, \code{100000}). Unused if
+#'   \code{adaptive = FALSE}.
 #' @param pStop0,pStop1 p-value thresholds that trigger growing the
 #'   permutation null from \code{permB0} to \code{permB1}, and from
 #'   \code{permB1} to \code{permB2} (defaults \code{0.01} and \code{0.001}).
+#'   Unused if \code{adaptive = FALSE}.
+#' @param verbose print progress (which gene set is being processed, and
+#'   progress within a large permutation null growth, which is normally
+#'   where most of the runtime goes) with elapsed time, to help track a long
+#'   run (default \code{TRUE}).
 #'
 #' @return a list with three elements:
 #'   \describe{
@@ -83,11 +101,13 @@ miea <- function(expr, geneSets,
                   maxGeneSetSize = 2000,
                   screeningB = 100,
                   screeningZ = -2.5,
+                  adaptive = FALSE,
                   permB0 = 1000,
                   permB1 = 10000,
                   permB2 = 100000,
                   pStop0 = 0.01,
-                  pStop1 = 0.001) {
+                  pStop1 = 0.001,
+                  verbose = TRUE) {
 	if (!is.matrix(expr) || !is.numeric(expr)) {
 		stop("expr must be a numeric matrix")
 	}
@@ -106,11 +126,13 @@ miea <- function(expr, geneSets,
 	                 as.integer(maxGeneSetSize),
 	                 as.integer(screeningB),
 	                 as.double(screeningZ),
+	                 isTRUE(adaptive),
 	                 as.integer(permB0),
 	                 as.integer(permB1),
 	                 as.integer(permB2),
 	                 as.double(pStop0),
-	                 as.double(pStop1))
+	                 as.double(pStop1),
+	                 isTRUE(verbose))
 
 	ord <- order(out$result$pvalue, out$result$score)
 	out$result <- out$result[ord, , drop = FALSE]

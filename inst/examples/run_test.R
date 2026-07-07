@@ -19,6 +19,8 @@ geneSets <- read_gmt(gmt_file)
 cat(sprintf("expr: %d genes x %d samples\n", nrow(expr), ncol(expr)))
 cat(sprintf("geneSets: %d sets\n", length(geneSets)))
 
+# adaptive = FALSE (the default) uses a fast, normal-approximation p-value;
+# pass adaptive = TRUE for precise, permutation-based p-values (slower).
 res <- miea(expr, geneSets)
 
 cat("\nTop 10 gene sets:\n")

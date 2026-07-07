@@ -12,8 +12,8 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // miea_cpp
-List miea_cpp(NumericMatrix expr, List geneSets, int minGeneSetSize, int maxGeneSetSize, int screeningB, double screeningZ, int permB0, int permB1, int permB2, double pStop0, double pStop1);
-RcppExport SEXP _miear_miea_cpp(SEXP exprSEXP, SEXP geneSetsSEXP, SEXP minGeneSetSizeSEXP, SEXP maxGeneSetSizeSEXP, SEXP screeningBSEXP, SEXP screeningZSEXP, SEXP permB0SEXP, SEXP permB1SEXP, SEXP permB2SEXP, SEXP pStop0SEXP, SEXP pStop1SEXP) {
+List miea_cpp(NumericMatrix expr, List geneSets, int minGeneSetSize, int maxGeneSetSize, int screeningB, double screeningZ, bool adaptive, int permB0, int permB1, int permB2, double pStop0, double pStop1, bool verbose);
+RcppExport SEXP _miear_miea_cpp(SEXP exprSEXP, SEXP geneSetsSEXP, SEXP minGeneSetSizeSEXP, SEXP maxGeneSetSizeSEXP, SEXP screeningBSEXP, SEXP screeningZSEXP, SEXP adaptiveSEXP, SEXP permB0SEXP, SEXP permB1SEXP, SEXP permB2SEXP, SEXP pStop0SEXP, SEXP pStop1SEXP, SEXP verboseSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -23,18 +23,20 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< int >::type maxGeneSetSize(maxGeneSetSizeSEXP);
     Rcpp::traits::input_parameter< int >::type screeningB(screeningBSEXP);
     Rcpp::traits::input_parameter< double >::type screeningZ(screeningZSEXP);
+    Rcpp::traits::input_parameter< bool >::type adaptive(adaptiveSEXP);
     Rcpp::traits::input_parameter< int >::type permB0(permB0SEXP);
     Rcpp::traits::input_parameter< int >::type permB1(permB1SEXP);
     Rcpp::traits::input_parameter< int >::type permB2(permB2SEXP);
     Rcpp::traits::input_parameter< double >::type pStop0(pStop0SEXP);
     Rcpp::traits::input_parameter< double >::type pStop1(pStop1SEXP);
-    rcpp_result_gen = Rcpp::wrap(miea_cpp(expr, geneSets, minGeneSetSize, maxGeneSetSize, screeningB, screeningZ, permB0, permB1, permB2, pStop0, pStop1));
+    Rcpp::traits::input_parameter< bool >::type verbose(verboseSEXP);
+    rcpp_result_gen = Rcpp::wrap(miea_cpp(expr, geneSets, minGeneSetSize, maxGeneSetSize, screeningB, screeningZ, adaptive, permB0, permB1, permB2, pStop0, pStop1, verbose));
     return rcpp_result_gen;
 END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_miear_miea_cpp", (DL_FUNC) &_miear_miea_cpp, 11},
+    {"_miear_miea_cpp", (DL_FUNC) &_miear_miea_cpp, 13},
     {NULL, NULL, 0}
 };
 

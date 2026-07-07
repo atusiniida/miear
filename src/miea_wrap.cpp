@@ -4,10 +4,25 @@
 #include <string>
 #include <vector>
 #include <cmath>
+#include <chrono>
+#include <iomanip>
+#include <sstream>
 
 using namespace Rcpp;
 using namespace arma;
 using namespace std;
+
+static double elapsedSec(const chrono::steady_clock::time_point &t0)
+{
+	return chrono::duration<double>(chrono::steady_clock::now() - t0).count();
+}
+
+static void logLine(const string &msg, const chrono::steady_clock::time_point &t0)
+{
+	Rcpp::Rcout << "[" << std::fixed << std::setprecision(1) << elapsedSec(t0)
+	            << "s] " << msg << std::endl;
+	R_FlushConsole();
+}
 
 // Entropy of the normalized singular value spectrum of X (Algorithm 1, Step 1).
 // p_i = s_i / sum(s); D = -sum(p_i log p_i), with p_i == 0 contributing 0.
@@ -51,13 +66,30 @@ public:
 
 	// Ensure at least `minCount` null entropy values are available for `size`,
 	// sampling additional random gene sets as needed. Returns the pool.
-	const vector<double>& ensure(int size, int minCount)
+	// If verbose and a non-trivial number of new draws are needed, logs
+	// progress (this is where most of the runtime for significant gene
+	// sets goes, so it's the most useful place to show it's still working).
+	const vector<double>& ensure(int size, int minCount, bool verbose,
+	                              const chrono::steady_clock::time_point &t0)
 	{
 		vector<double> &pool = pools[size];
+		int needed = minCount - (int)pool.size();
+		if (verbose && needed >= 500) {
+			logLine("  growing null pool for gene set size " + std::to_string(size) +
+			        ": " + std::to_string(pool.size()) + " -> " + std::to_string(minCount) +
+			        " permutations...", t0);
+		}
+		int reportEvery = 5000;
+		int nextReport = (int)pool.size() + reportEvery;
 		while ((int)pool.size() < minCount) {
 			uvec idx = randomGeneIndices((int)E.n_rows, size);
 			mat X = E.rows(idx);
 			pool.push_back(entropyOfSubmatrix(X));
+			if (verbose && needed >= 500 && (int)pool.size() >= nextReport) {
+				logLine("    ... " + std::to_string(pool.size()) + " / " +
+				        std::to_string(minCount), t0);
+				nextReport += reportEvery;
+			}
 		}
 		return pool;
 	}
@@ -96,10 +128,13 @@ List miea_cpp(NumericMatrix expr,
               int maxGeneSetSize,
               int screeningB,
               double screeningZ,
+              bool adaptive,
               int permB0, int permB1, int permB2,
-              double pStop0, double pStop1)
+              double pStop0, double pStop1,
+              bool verbose)
 {
 	Rcpp::RNGScope rngScope;
+	chrono::steady_clock::time_point t0 = chrono::steady_clock::now();
 
 	RObject dimnamesAttr = expr.attr("dimnames");
 	if (dimnamesAttr.isNULL()) stop("expr must have rownames (gene ids)");
@@ -144,6 +179,11 @@ List miea_cpp(NumericMatrix expr,
 	CharacterVector gsNames = geneSets.names();
 	if (gsNames.isNULL()) stop("geneSets must be a named list of character vectors");
 
+	if (verbose) {
+		logLine("miea: analyzing " + std::to_string(geneSets.size()) + " gene sets (" +
+		        std::to_string(ng) + " genes x " + std::to_string(ns) + " samples)", t0);
+	}
+
 	vector<string> out_id;
 	vector<double> out_score, out_zscore, out_pvalue;
 	vector<string> out_method;
@@ -169,7 +209,16 @@ List miea_cpp(NumericMatrix expr,
 		}
 		int size = (int)idxVec.size();
 		if (size < minGeneSetSize || size > maxGeneSetSize) {
+			if (verbose) {
+				logLine("[" + std::to_string(gi + 1) + "/" + std::to_string(n) + "] " +
+				        id + ": skipped (size " + std::to_string(size) + " out of range)", t0);
+			}
 			continue;
+		}
+
+		if (verbose) {
+			logLine("[" + std::to_string(gi + 1) + "/" + std::to_string(n) + "] " +
+			        id + " (n=" + std::to_string(size) + ")...", t0);
 		}
 
 		uvec idx(size);
@@ -182,7 +231,7 @@ List miea_cpp(NumericMatrix expr,
 		double dobs = entropyFromSingularValues(S);
 
 		// Step 2: fast screening against a per-size null distribution.
-		const vector<double> &pool0 = nullPool.ensure(size, screeningB);
+		const vector<double> &pool0 = nullPool.ensure(size, screeningB, verbose, t0);
 		double mu, sigma;
 		meanSd(pool0, screeningB, mu, sigma);
 		double z = (sigma > 1e-12) ? (dobs - mu) / sigma : 0.0;
@@ -191,17 +240,17 @@ List miea_cpp(NumericMatrix expr,
 		string method;
 		int nPerm;
 
-		if (z < screeningZ) {
+		if (adaptive && z < screeningZ) {
 			// Step 3: adaptive permutation.
-			const vector<double> &poolA = nullPool.ensure(size, permB0);
+			const vector<double> &poolA = nullPool.ensure(size, permB0, verbose, t0);
 			pvalue = empiricalPvalue(poolA, permB0, dobs);
 			nPerm = permB0;
 			if (pvalue < pStop0) {
-				const vector<double> &poolB = nullPool.ensure(size, permB1);
+				const vector<double> &poolB = nullPool.ensure(size, permB1, verbose, t0);
 				pvalue = empiricalPvalue(poolB, permB1, dobs);
 				nPerm = permB1;
 				if (pvalue < pStop1) {
-					const vector<double> &poolC = nullPool.ensure(size, permB2);
+					const vector<double> &poolC = nullPool.ensure(size, permB2, verbose, t0);
 					pvalue = empiricalPvalue(poolC, permB2, dobs);
 					nPerm = permB2;
 				}
@@ -211,6 +260,16 @@ List miea_cpp(NumericMatrix expr,
 			pvalue = R::pnorm(z, 0.0, 1.0, 1, 0);
 			method = "normal_approx";
 			nPerm = 0;
+		}
+
+		if (verbose) {
+			ostringstream oss;
+			oss << "  -> score=" << std::setprecision(4) << dobs
+			    << " z=" << std::setprecision(3) << z
+			    << " method=" << method
+			    << " pvalue=" << std::setprecision(4) << pvalue
+			    << " nPerm=" << nPerm;
+			logLine(oss.str(), t0);
 		}
 
 		// Algorithm 2 & 3: activity profile and gene loading from the leading
@@ -259,6 +318,11 @@ List miea_cpp(NumericMatrix expr,
 	colnames(activityMat) = sampleNamesR;
 
 	out_loading.names() = loadingNames;
+
+	if (verbose) {
+		logLine("miea: done, " + std::to_string(nOut) + " / " + std::to_string(n) +
+		        " gene sets analyzed", t0);
+	}
 
 	DataFrame result = DataFrame::create(
 		Named("id") = wrap(out_id),
