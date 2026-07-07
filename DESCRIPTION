@@ -1,0 +1,23 @@
+Package: miear
+Type: Package
+Title: Matrix Information Enrichment Analysis (MIEA)
+Version: 0.1.0
+Authors@R: person("Atsushi", "Niida", email = "atusiniida@gmail.com", role = c("aut", "cre"))
+Description: R bindings (via Rcpp/RcppArmadillo) for Matrix Information
+    Enrichment Analysis (MIEA), a model-free unsupervised gene set screening
+    method (Niida et al. 2010, <doi:10.1093/bioinformatics/btq592>). For each
+    candidate gene set, miea() scores information richness of its expression
+    profile via the entropy of its singular value spectrum, assigns a
+    p-value using adaptive permutation testing, and derives a per-sample
+    activity profile and per-gene loading from the leading singular vectors.
+License: GPL (>= 3)
+URL: https://github.com/atusiniida/miear, https://atusiniida.github.io/miear/
+BugReports: https://github.com/atusiniida/miear/issues
+Encoding: UTF-8
+LinkingTo: Rcpp, RcppArmadillo
+Imports: Rcpp
+Config/roxygen2/version: 8.0.0
+Suggests:
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
