@@ -15,9 +15,12 @@ URL: https://github.com/atusiniida/miear, https://atusiniida.github.io/miear/
 BugReports: https://github.com/atusiniida/miear/issues
 Encoding: UTF-8
 LinkingTo: Rcpp, RcppArmadillo
-Imports: Rcpp
+Imports: Rcpp, grDevices, graphics
 Config/roxygen2/version: 8.0.0
 Suggests:
     knitr,
-    rmarkdown
+    rmarkdown,
+    DT,
+    htmltools,
+    htmlwidgets
 VignetteBuilder: knitr
