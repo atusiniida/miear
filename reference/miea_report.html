@@ -3,11 +3,13 @@
 similar in spirit to a GSEA report: an index.html with an activity
 profile heatmap and a sortable/searchable summary table of all gene sets,
 and one page per gene set (linked from its id) with a gene x sample
-expression heatmap, its genes' loadings shown as a row-side color bar."><meta property="og:description" content="Writes a folder of HTML pages summarizing a miea result,
+expression heatmap (its genes' loadings shown as a row-side color bar),
+followed by a table of the loading values themselves."><meta property="og:description" content="Writes a folder of HTML pages summarizing a miea result,
 similar in spirit to a GSEA report: an index.html with an activity
 profile heatmap and a sortable/searchable summary table of all gene sets,
 and one page per gene set (linked from its id) with a gene x sample
-expression heatmap, its genes' loadings shown as a row-side color bar."></head><body>
+expression heatmap (its genes' loadings shown as a row-side color bar),
+followed by a table of the loading values themselves."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -46,7 +48,8 @@ expression heatmap, its genes' loadings shown as a row-side color bar."></head><
 similar in spirit to a GSEA report: an <code>index.html</code> with an activity
 profile heatmap and a sortable/searchable summary table of all gene sets,
 and one page per gene set (linked from its id) with a gene x sample
-expression heatmap, its genes' loadings shown as a row-side color bar.</p>
+expression heatmap (its genes' loadings shown as a row-side color bar),
+followed by a table of the loading values themselves.</p>
     </div>
 
     <div class="section level2">
@@ -112,7 +115,7 @@ limit).</p></dd>
 <span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="miea.html">miea</a></span><span class="op">(</span><span class="va">expr</span>, <span class="va">geneSets</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="fu">miea_report</span><span class="op">(</span><span class="va">res</span>, <span class="va">expr</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"miea_report_"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Report written to /var/folders/yt/5blglb452r97_bsmkx8v_xbh0000gn/T//RtmpizPKcD/miea_report_939620eb03f2/index.html</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Report written to /var/folders/yt/5blglb452r97_bsmkx8v_xbh0000gn/T//RtmpUwde7B/miea_report_99e5636dcdae/index.html</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

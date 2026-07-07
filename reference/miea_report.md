@@ -5,8 +5,8 @@ Writes a folder of HTML pages summarizing a
 similar in spirit to a GSEA report: an `index.html` with an activity
 profile heatmap and a sortable/searchable summary table of all gene
 sets, and one page per gene set (linked from its id) with a gene x
-sample expression heatmap, its genes' loadings shown as a row-side color
-bar.
+sample expression heatmap (its genes' loadings shown as a row-side color
+bar), followed by a table of the loading values themselves.
 
 ## Usage
 
@@ -71,6 +71,6 @@ geneSets <- read_gmt(gmt_file)
 res <- miea(expr, geneSets, verbose = FALSE)
 # \donttest{
 miea_report(res, expr, tempfile("miea_report_"))
-#> Report written to /var/folders/yt/5blglb452r97_bsmkx8v_xbh0000gn/T//RtmpizPKcD/miea_report_939620eb03f2/index.html
+#> Report written to /var/folders/yt/5blglb452r97_bsmkx8v_xbh0000gn/T//RtmpUwde7B/miea_report_99e5636dcdae/index.html
 # }
 ```

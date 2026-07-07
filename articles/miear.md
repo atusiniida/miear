@@ -201,8 +201,9 @@ gene sets (rows and columns clustered). Each gene set id links to its
 own page with a gene x sample expression heatmap for that gene set (rows
 and columns clustered), with a row-side color bar showing each gene’s
 loading (red = positive, blue = negative contribution to the activity
-profile). It requires the original `expr` matrix (to draw the
-per-gene-set heatmaps) plus the `DT`, `htmltools` and `htmlwidgets`
+profile), followed by a table of the loading values themselves, sorted
+by decreasing magnitude. It requires the original `expr` matrix (to draw
+the per-gene-set heatmaps) plus the `DT`, `htmltools` and `htmlwidgets`
 packages.
 
 ``` r
