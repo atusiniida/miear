@@ -6,6 +6,7 @@
 \usage{
 miea_report(
   result,
+  expr,
   outdir,
   title = "MIEA Report",
   pvalueCutoff = NULL,
@@ -15,6 +16,10 @@ miea_report(
 \arguments{
 \item{result}{the list returned by \code{\link{miea}} (must have
 \code{$result}, \code{$activity} and \code{$loading}).}
+
+\item{expr}{the same numeric matrix (genes x samples, with gene rownames)
+that was passed to \code{\link{miea}} to produce \code{result}; used to
+draw each gene set's expression heatmap.}
 
 \item{outdir}{directory to write the report to (created if it doesn't
 exist; existing \code{index.html}/\code{sets/} in it are overwritten).}
@@ -33,11 +38,11 @@ the path to \code{index.html}, invisibly. Open it in a browser
   (e.g. \code{utils::browseURL(...)}) to view the report.
 }
 \description{
-Writes a self-contained folder of HTML pages summarizing a
-\code{\link{miea}} result, similar in spirit to a GSEA report: an
-\code{index.html} with a sortable/searchable summary table of all gene
-sets, and one page per gene set (linked from its id) showing its activity
-profile and top gene loadings as plots.
+Writes a folder of HTML pages summarizing a \code{\link{miea}} result,
+similar in spirit to a GSEA report: an \code{index.html} with an activity
+profile heatmap and a sortable/searchable summary table of all gene sets,
+and one page per gene set (linked from its id) with a gene x sample
+expression heatmap, its genes' loadings shown as a row-side color bar.
 }
 \examples{
 expr_file <- system.file("extdata", "test.tab", package = "miear")
@@ -47,6 +52,6 @@ expr <- as.matrix(read.table(expr_file, header = TRUE, row.names = 1,
 geneSets <- read_gmt(gmt_file)
 res <- miea(expr, geneSets, verbose = FALSE)
 \donttest{
-miea_report(res, tempfile("miea_report_"))
+miea_report(res, expr, tempfile("miea_report_"))
 }
 }

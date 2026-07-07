@@ -51,10 +51,11 @@ head(res$result[, c("id", "score", "zscore", "pvalue", "method", "nGenes")])
 res$activity[1:5, 1:5]
 res$loading[[res$result$id[1]]]
 
-# GSEA-style HTML report: sortable summary table + one page per gene set
-# with its activity profile and top gene loadings plotted (needs DT,
-# htmltools, htmlwidgets)
-miea_report(res, "miear_report", pvalueCutoff = 0.05)
+# GSEA-style HTML report: an activity profile heatmap + sortable summary
+# table, and one page per gene set with a gene x sample expression heatmap
+# (gene loadings shown as a row-side color bar) (needs DT, htmltools,
+# htmlwidgets)
+miea_report(res, expr, "miear_report", pvalueCutoff = 0.05)
 ```
 
 See [`inst/examples/run_test.R`](https://github.com/atusiniida/miear/blob/main/inst/examples/run_test.R)
@@ -95,5 +96,5 @@ See `?miea` for the full parameter list, and the vignette for details.
 
 - `miea(expr, geneSets, ...)` -- run the MIEA analysis
 - `read_gmt(file)` -- read a GMT gene set file into a named list
-- `miea_report(result, outdir, ...)` -- write a GSEA-style HTML report of a
-  `miea()` result
+- `miea_report(result, expr, outdir, ...)` -- write a GSEA-style HTML report
+  of a `miea()` result
